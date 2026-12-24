@@ -1,0 +1,37 @@
+build
+dist / media
+node_modules
+.DS_Store
+.env
+.next
+next-env.d.ts
+.vercel
+
+# Payload default media upload directory
+public/media/
+
+public/robots.txt
+public/sitemap*.xml
+
+
+# Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+/private-files/
+/*.db*
+*.tsbuildinfo
+
+# Local configuration and generated standalone demo
+.env.*
+!.env.example
+.netlify/
+/ProjectFlow.html
+/ProjectFlow-Netlify.zip
+/netlify-demo/
+*.sqlite*
+*.pem
+*.key
