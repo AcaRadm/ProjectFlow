@@ -1,0 +1,8 @@
+[build]
+  command = "npm run build:demo"
+  publish = "netlify-demo"
+
+[build.environment]
+  # The public demo is standalone HTML and has no Next.js server.
+  NETLIFY_NEXT_PLUGIN_SKIP = "true"
+  NODE_VERSION = "26"
