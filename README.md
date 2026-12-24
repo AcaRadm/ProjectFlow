@@ -2,26 +2,29 @@
 
 A client portal built with Payload CMS, Next.js and SQLite. Staff manage projects and documents. Clients see only their own work.
 
-## Try both logins locally
+## Local demo
 
-Use Node.js 24.22.3 or later in the 24.x series and a fresh clone. Skip the manual .env setup below.
+Use Node.js 24.22.3 or later in the 24.x series. Start in a fresh folder without copying any .env files.
 
 ```sh
-npm ci
-npm run seed:demo
-npm run dev -- --hostname 127.0.0.1
+git clone --branch demo/local-logins https://github.com/AcaRadm/ProjectFlow.git ProjectFlow-demo
+cd ProjectFlow-demo
+npm install
+npm run dev
 ```
 
-Save the two passwords printed by the seed command. Each checkout generates its own passwords.
+| Role | Email | Password |
+| --- | --- | --- |
+| [Staff admin](http://127.0.0.1:3000/admin) | admin@example.test | DemoAdmin123! |
+| [Client](http://127.0.0.1:3000/portal) | client@example.test | DemoClient123! |
 
-- [Staff admin](http://localhost:3000/admin) — admin@example.test
-- [Client portal](http://localhost:3000/portal) — client@example.test
+Use a private window for the second role. If port 3000 is busy, use the local port printed by Next.js.
 
-Use separate browser profiles or a private window to test both roles at once. The client has one sample project with three tasks.
+On first launch, npm runs the demo setup before Next.js starts. It creates a private development configuration, a local SQLite database and a sample project with three tasks. Later launches reuse your data. Existing local configurations skip setup and keep their original accounts.
 
-The command creates a local `.env` and `projectflow-demo.db` and refuses to replace an existing database. For subsequent sessions, run only the dev command. If you lose the passwords, repeat setup in another fresh clone.
+These credentials are public. Keep this demo on loopback with sample data only. Do not deploy the demo database or expose the server through a tunnel.
 
-## Manual setup without sample accounts
+## Manual setup without demo accounts
 
 Use Node.js 24.22.3 or later in the 24.x series. Copy `.env.example` to `.env` and replace the placeholder secrets.
 
