@@ -1,5 +1,6 @@
 'use client'
-import Link from 'next/link'
+// Shared with the standalone HTML build, which has no Next.js router.
+/* eslint-disable @next/next/no-html-link-for-pages */
 import { useState } from 'react'
 import {
   RotateCcw,
@@ -52,8 +53,8 @@ export function Login() {
       </label>
       <button className="solid">Sign in</button>
       <small role="status">{error}</small>
-      <Link href="/portal/demo">Explore demo →</Link>
-      <Link href="/admin">Admin login ↗</Link>
+      <a href="/portal/demo">Explore demo →</a>
+      <a href="/admin">Admin login ↗</a>
     </form>
   )
 }
@@ -141,7 +142,7 @@ export default function Board({
             </>
           ) : (
             <>
-              {admin && <Link href="/admin">Admin ↗</Link>}
+              {admin && <a href="/admin">Admin ↗</a>}
               <button
                 aria-label="Sign out"
                 onClick={async () => {
@@ -325,7 +326,7 @@ export default function Board({
               {demo && <em>Check off tasks to update progress. Reload to reset.</em>}
               <section className="line">
                 <b>Documents</b>
-                {admin && <Link href="/admin/collections/documents/create">Upload ↗</Link>}
+                {admin && <a href="/admin/collections/documents/create">Upload ↗</a>}
               </section>
               {current.files.map((f) => (
                 <a className="task" key={f.url} href={f.url} target="_blank" rel="noreferrer">
