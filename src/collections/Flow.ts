@@ -51,9 +51,14 @@ export const Projects: CollectionConfig = {
           where: { project: { equals: id } },
           req,
         })
-        if (totalDocs) {
+        const comments = await req.payload.count({
+          collection: 'comments',
+          where: { project: { equals: id } },
+          req,
+        })
+        if (totalDocs || comments.totalDocs) {
           throw new APIError(
-            'Move or delete linked documents before deleting this project.',
+            'Remove linked documents and comments before deleting this project.',
             409,
             undefined,
             true,
@@ -110,5 +115,52 @@ export const Documents: CollectionConfig = {
   fields: [
     { name: 'title', type: 'text', required: true },
     { name: 'project', type: 'relationship', relationTo: 'projects', required: true },
+  ],
+}
+
+export const Comments: CollectionConfig = {
+  slug: 'comments',
+  admin: {
+    group: 'ProjectFlow',
+    useAsTitle: 'body',
+    defaultColumns: ['project', 'author', 'body', 'createdAt'],
+  },
+  access: {
+    create: ({ req }) => req.user?.collection === 'users' || req.user?.collection === 'clients',
+    read: ({ req: { user } }) =>
+      user?.collection === 'users' ||
+      (user?.collection === 'clients' ? { 'project.client': { equals: user.id } } : false),
+    update: () => false,
+    delete: staff,
+  },
+  hooks: {
+    beforeValidate: [
+      async ({ data, req, operation }) => {
+        if (operation !== 'create') return data
+        const user = req.user
+        const project = Number(data?.project)
+        const body = typeof data?.body === 'string' ? data.body.trim() : ''
+        if (!user || !Number.isSafeInteger(project) || !body || body.length > 1000) {
+          throw new APIError('Choose a project and enter 1–1000 characters.', 400, undefined, true)
+        }
+        const visible = await req.payload.findByID({
+          collection: 'projects',
+          id: project,
+          req,
+          overrideAccess: false,
+          depth: 0,
+          disableErrors: true,
+        })
+        if (!visible) throw new APIError('Project unavailable.', 403, undefined, true)
+        const author =
+          user.collection === 'clients' ? user.company : 'Staff · ' + (user.name || 'Team')
+        return { project, body, author }
+      },
+    ],
+  },
+  fields: [
+    { name: 'project', type: 'relationship', relationTo: 'projects', required: true, index: true },
+    { name: 'body', type: 'textarea', required: true, maxLength: 1000 },
+    { name: 'author', type: 'text', admin: { readOnly: true }, required: true },
   ],
 }

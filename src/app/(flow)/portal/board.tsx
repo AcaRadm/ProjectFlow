@@ -1,4 +1,5 @@
 'use client'
+import Link from 'next/link'
 import { useState } from 'react'
 import {
   RotateCcw,
@@ -13,9 +14,11 @@ import {
   Plus,
   FileText,
 } from 'lucide-react'
-import type { Project } from '@/payload-types'
+import type { Project, Comment } from '@/payload-types'
+type Note = Pick<Comment, 'id' | 'author' | 'body' | 'createdAt'>
 export type Row = Omit<Project, 'client' | 'createdAt' | 'updatedAt'> & {
   client: string
+  comments?: Note[]
   files: { title: string; url: string }[]
 }
 export function Login() {
@@ -49,8 +52,8 @@ export function Login() {
       </label>
       <button className="solid">Sign in</button>
       <small role="status">{error}</small>
-      <a href="/portal/demo">Explore demo →</a>
-      <a href="/admin">Admin login ↗</a>
+      <Link href="/portal/demo">Explore demo →</Link>
+      <Link href="/admin">Admin login ↗</Link>
     </form>
   )
 }
@@ -138,7 +141,7 @@ export default function Board({
             </>
           ) : (
             <>
-              {admin && <a href="/admin">Admin ↗</a>}
+              {admin && <Link href="/admin">Admin ↗</Link>}
               <button
                 aria-label="Sign out"
                 onClick={async () => {
@@ -294,6 +297,12 @@ export default function Board({
                 <b>Tasks</b>
                 {done(current)} / {current.tasks?.length || 0}
               </section>
+              <progress
+                className="completion"
+                aria-label="Tasks completed"
+                max={100}
+                value={progress(current)}
+              />
               {current.tasks?.map((t, i) => (
                 <button
                   key={i}
@@ -316,7 +325,7 @@ export default function Board({
               {demo && <em>Check off tasks to update progress. Reload to reset.</em>}
               <section className="line">
                 <b>Documents</b>
-                {admin && <a href="/admin/collections/documents/create">Upload ↗</a>}
+                {admin && <Link href="/admin/collections/documents/create">Upload ↗</Link>}
               </section>
               {current.files.map((f) => (
                 <a className="task" key={f.url} href={f.url} target="_blank" rel="noreferrer">
@@ -350,6 +359,19 @@ export default function Board({
               ) : (
                 !current.files.length && <em>No files yet</em>
               )}
+              {!demo && (
+                <Discussion
+                  key={current.id}
+                  project={current}
+                  onPost={(note) => {
+                    update((prev) =>
+                      prev.map((r) =>
+                        r.id === current.id ? { ...r, comments: [...(r.comments || []), note] } : r,
+                      ),
+                    )
+                  }}
+                />
+              )}
               <a className="back" href="#projects">
                 ↑ Back to projects
               </a>
@@ -357,6 +379,71 @@ export default function Board({
           )}
         </article>
       </main>
+    </>
+  )
+}
+
+function Discussion({ project, onPost }: { project: Row; onPost: (note: Note) => void }) {
+  const [body, setBody] = useState('')
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState('')
+  return (
+    <>
+      <section className="line">
+        <b>Comments</b>
+        {project.comments?.length || 0}
+      </section>
+      {project.comments?.map((note) => (
+        <div className="note" key={note.id}>
+          <section>
+            <b>{note.author}</b>
+            <time dateTime={note.createdAt}>{date(note.createdAt)}</time>
+          </section>
+          <p>{note.body}</p>
+        </div>
+      ))}
+      <form
+        className="reply"
+        onSubmit={async (e) => {
+          e.preventDefault()
+          if (pending || !body.trim()) return
+          setPending(true)
+          setError('')
+          try {
+            const res = await fetch('/api/comments?depth=0', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ project: project.id, body: body.trim() }),
+            })
+            if (!res.ok) throw new Error()
+            const { doc } = await res.json()
+            onPost(doc)
+            setBody('')
+          } catch {
+            setError('Could not post. Check your connection and sign-in, then try again.')
+          } finally {
+            setPending(false)
+          }
+        }}
+      >
+        <textarea
+          aria-label="Add a comment"
+          placeholder="Add a comment…"
+          maxLength={1000}
+          rows={3}
+          required
+          value={body}
+          disabled={pending}
+          onChange={(e) => setBody(e.target.value)}
+        />
+        <section>
+          <em>{body.length}/1000</em>
+          <button className="solid" disabled={pending || !body.trim()}>
+            {pending ? 'Posting…' : 'Post comment'}
+          </button>
+        </section>
+        {error && <span role="alert">{error}</span>}
+      </form>
     </>
   )
 }

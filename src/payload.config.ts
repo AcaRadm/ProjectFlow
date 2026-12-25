@@ -1,4 +1,4 @@
-import { Clients, Projects, Documents } from './collections/Flow'
+import { Clients, Projects, Documents, Comments } from './collections/Flow'
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import sharp from 'sharp'
 import path from 'path'
@@ -63,7 +63,7 @@ export default buildConfig({
       url: process.env.DATABASE_URL || '',
     },
   }),
-  collections: [Pages, Posts, Media, Categories, Users, Clients, Projects, Documents],
+  collections: [Pages, Posts, Media, Categories, Users, Clients, Projects, Documents, Comments],
   cors: [getServerSideURL()].filter(Boolean),
   globals: [Header, Footer],
   plugins,

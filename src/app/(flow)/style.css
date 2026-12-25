@@ -427,3 +427,57 @@ article > div {
     font-size: clamp(10px, 3vw, 13px);
   }
 }
+
+aside .completion {
+  width: 100%;
+  margin: 0 0 10px;
+  height: 6px;
+  display: block;
+}
+.note {
+  margin: 12px 0;
+  padding: 12px 14px;
+  background: #f3f6fc;
+  border-radius: 8px;
+}
+.note section {
+  font-size: 13px;
+  margin: 0;
+}
+.note time {
+  font-size: 12px;
+  color: #52617b;
+  flex: none;
+}
+.note p {
+  white-space: pre-wrap;
+  margin: 6px 0 0;
+  line-height: 1.5;
+}
+.reply {
+  width: 100%;
+  margin: 14px 0 0;
+  padding: 0;
+  border: none;
+  gap: 8px;
+  overflow: visible;
+}
+.reply textarea {
+  font: inherit;
+  color: inherit;
+  width: 100%;
+  min-width: 0;
+  resize: vertical;
+  padding: 12px;
+  border: 1px solid #c4d0e3;
+  border-radius: 7px;
+}
+.reply section {
+  margin: 0;
+}
+.reply button:disabled {
+  opacity: 0.55;
+}
+.reply [role='alert'] {
+  color: #992224;
+}
